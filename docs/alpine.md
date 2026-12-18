@@ -11,8 +11,8 @@ To switch to Alpine-based images, apply the following changes to the `Dockerfile
 <!-- markdownlint-disable MD010 -->
 
 ```diff
--FROM dunglas/frankenphp:1-php8.5 AS frankenphp_upstream
-+FROM dunglas/frankenphp:1-php8.5-alpine AS frankenphp_upstream
+-FROM dunglas/frankenphp:1-php8.6 AS frankenphp_upstream
++FROM dunglas/frankenphp:1-php8.6-alpine AS frankenphp_upstream
 
 -SHELL ["/bin/bash", "-euxo", "pipefail", "-c"]
 +SHELL ["/bin/ash", "-eux", "-o", "pipefail", "-c"]
