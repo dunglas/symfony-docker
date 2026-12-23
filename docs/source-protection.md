@@ -17,6 +17,10 @@ which run with the CaraPHPace loader and the license key you issue to each custo
    It creates `caraphpace.json`, which identifies your application,
    and `caraphpace.secret.json`, which signs license keys.
    On the Solo and Team plans, register the `app_id` of `caraphpace.json` in your account.
+
+   The trial is for testing: encoded files and license keys stop working after 7 days at most.
+   Before shipping, start your paid plan from your account, build the image again, and issue new license keys.
+
 3. Keep `caraphpace.secret.json` out of the image and out of Git:
 
    ```console
@@ -70,7 +74,7 @@ build the image again when you upgrade FrankenPHP or PHP.
 See [the Symfony guide of CaraPHPace](https://caraphpace.dev/docs/symfony)
 for what the `--compiled` and `--exclude` options do.
 
-OPcache can't preload encrypted files, and PHP stops when preloading fails:
+OPcache can't preload encrypted files, and every request fails when preloading fails:
 remove the preloading settings from `frankenphp/conf.d/20-app.prod.ini`:
 
 ```diff
