@@ -11,8 +11,8 @@ To switch to Alpine-based images, apply the following changes to the `Dockerfile
 <!-- markdownlint-disable MD010 -->
 
 ```diff
--FROM dunglas/frankenphp:1-php8.5 AS frankenphp_upstream
-+FROM dunglas/frankenphp:1-php8.5-alpine AS frankenphp_upstream
+-FROM dunglas/frankenphp:1-php8.6 AS frankenphp_upstream
++FROM dunglas/frankenphp:1-php8.6-alpine AS frankenphp_upstream
 
 -SHELL ["/bin/bash", "-euxo", "pipefail", "-c"]
 +SHELL ["/bin/ash", "-eux", "-o", "pipefail", "-c"]
@@ -28,7 +28,7 @@ To switch to Alpine-based images, apply the following changes to the `Dockerfile
 +	apk add --no-cache \
 +		file \
 +		git
- 	install-php-extensions \
+ 	install-php-extensions --install-composer \
 
 -# hadolint ignore=DL3008,SC3054,DL4006
 -RUN <<-'EOF'
