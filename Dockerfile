@@ -19,9 +19,7 @@ WORKDIR /app
 # hadolint ignore=DL3008
 RUN <<-EOF
 	apt-get update
-	apt-get install -y --no-install-recommends \
-		file \
-		git
+	apt-get install -y --no-install-recommends git
 	install-php-extensions --install-composer \
 		apcu \
 		intl \
@@ -119,19 +117,10 @@ RUN <<-EOF
 EOF
 
 # Collect shared libraries needed by FrankenPHP and PHP extensions
-# hadolint ignore=DL3008,SC3054
 RUN <<-'EOF'
-	apt-get update
-	apt-get install -y --no-install-recommends libtree
-	mkdir -p /tmp/libs
-	BINARIES=(frankenphp php file)
-	for target in $(printf '%s\n' "${BINARIES[@]}" | xargs -I{} which {}) \
-		$(find "$(php -r 'echo ini_get("extension_dir");')" -maxdepth 2 -name "*.so"); do
-		libtree -pv "$target" 2>/dev/null | grep -oP '(?:── )\K/\S+(?= \[)' | while IFS= read -r lib; do
-			[ -f "$lib" ] && cp -n "$lib" /tmp/libs/
-		done
-	done
-	rm -rf /var/lib/apt/lists/*
+	mkdir /tmp/libs
+	find /usr/local/bin/frankenphp /usr/local/bin/php "$(php-config --extension-dir)" -type f -exec ldd {} \; |
+		grep -oE '/[^ ]+\.so[^ ]*' | sort -u | xargs -I{} cp {} /tmp/libs/
 EOF
 
 # Prod FrankenPHP image
@@ -142,24 +131,18 @@ SHELL ["/bin/bash", "-euxo", "pipefail", "-c"]
 ENV APP_ENV=prod
 ENV PHP_INI_SCAN_DIR=":/usr/local/etc/php/app.conf.d"
 
-COPY --from=frankenphp_prod_builder /usr/local/bin/frankenphp /usr/local/bin/frankenphp
-COPY --from=frankenphp_prod_builder /usr/local/bin/php /usr/local/bin/php
-COPY --from=frankenphp_prod_builder /usr/local/bin/docker-php-entrypoint /usr/local/bin/docker-php-entrypoint
-COPY --from=frankenphp_prod_builder /usr/local/lib/php/extensions /usr/local/lib/php/extensions
 COPY --from=frankenphp_prod_builder /tmp/libs /usr/lib
-
-COPY --from=frankenphp_prod_builder /usr/local/etc/php/conf.d /usr/local/etc/php/conf.d
-COPY --from=frankenphp_prod_builder /usr/local/etc/php/php.ini /usr/local/etc/php/php.ini
-COPY --from=frankenphp_prod_builder /usr/local/etc/php/app.conf.d /usr/local/etc/php/app.conf.d
-
-COPY --from=frankenphp_prod_builder /etc/frankenphp/Caddyfile /etc/frankenphp/Caddyfile
-
-# CA certificates for TLS, file/libmagic for Symfony MIME type detection
-COPY --from=frankenphp_prod_builder /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
-COPY --from=frankenphp_prod_builder /etc/ssl/openssl.cnf /etc/ssl/openssl.cnf
-COPY --from=frankenphp_prod_builder /usr/bin/file /usr/bin/file
-COPY --from=frankenphp_prod_builder /usr/lib/file/magic.mgc /usr/lib/file/magic.mgc
-COPY --from=frankenphp_prod_builder /usr/lib/ssl /usr/lib/ssl
+COPY --from=frankenphp_prod_builder --parents \
+	/etc/frankenphp/Caddyfile \
+	/etc/ssl/certs/ca-certificates.crt \
+	/etc/ssl/openssl.cnf \
+	/usr/lib/ssl \
+	/usr/local/bin/docker-php-entrypoint \
+	/usr/local/bin/frankenphp \
+	/usr/local/bin/php \
+	/usr/local/etc/php \
+	/usr/local/lib/php/extensions \
+	/
 
 ENV XDG_CONFIG_HOME=/config XDG_DATA_HOME=/data
 
