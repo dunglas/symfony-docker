@@ -161,7 +161,7 @@ RUN <<-EOF
     iptables \
     jq \
     sudo
-  install-php-extensions xdebug
+  install-php-extensions --unsupported-extensions=force 'xdebug:^3.6@dev'
   rm -rf /var/lib/apt/lists/*
   useradd -m -s /bin/bash nonroot
   # Allow nonroot to run only the firewall script as root, without a password
